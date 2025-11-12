@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Chúc mừng sinh nhật BROOOOO 🎉</title>
+  <style>
+    /* Reset */
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      background: linear-gradient(180deg,#0f172a 0%, #021431 50%, #09203f 100%);
+      color:white;overflow:hidden;display:flex;align-items:center;justify-content:center;
+    }
+
+    /* Stage */
+    .stage{position:relative;width:100%;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+
+    /* Big headline */
+    .headline{
+      font-size:clamp(28px,6vw,92px);
+      line-height:0.9;text-align:center;font-weight:800;letter-spacing:3px;
+      background:linear-gradient(90deg,#00ffb3,#00d4ff,#a98cff,#ffd166,#ff6b6b);
+      -webkit-background-clip:text;background-clip:text;color:transparent;
+      filter:drop-shadow(0 6px 30px rgba(0,0,0,0.6));
+      transform-origin:center;
+      animation: floatText 3.6s ease-in-out infinite;
+      padding:6px 20px;border-radius:12px
+    }
+    @keyframes floatText{
+      0%{transform:translateY(0) scale(1)}
+      50%{transform:translateY(-10px) scale(1.02)}
+      100%{transform:translateY(0) scale(1)}
+    }
+
+    /* Subline */
+    .subline{margin-top:14px;font-size:clamp(12px,2.4vw,22px);opacity:0.95;text-align:center}
+
+    /* Buttons */
+    .controls{position:fixed;right:18px;top:18px;display:flex;gap:10px}
+    .btn{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);padding:8px 12px;border-radius:10px;color:white;cursor:pointer;font-weight:600}
+    .btn:active{transform:translateY(1px)}
+
+    /* Balloons */
+    .balloons{position:absolute;left:0;right:0;bottom:-20vh;height:120vh;pointer-events:none;overflow:visible}
+    .balloon{position:absolute;bottom:-20vh;width:60px;height:80px;border-radius:50% 50% 50% 50%;transform-origin:center bottom;display:flex;align-items:flex-end;justify-content:center}
+    .string{width:2px;height:80px;background:linear-gradient(#fff0,#fff8);opacity:0.6;margin-top:8px}
+
+    /* Confetti canvas sits full screen */
+    canvas.confetti{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none}
+
+    /* small footer */
+    .footer{position:fixed;left:16px;bottom:12px;font-size:12px;color:rgba(255,255,255,0.7)}
+
+    /* spotlight */
+    .spot{position:absolute;inset:0;pointer-events:none;background:radial-gradient(600px 300px at 50% 30%, rgba(255,255,255,0.02), transparent 20%)}
+
+    /* firework sparkles (CSS) */
+    .sparkle{position:absolute;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle at 30% 30%, #fff, #ffd700 60%, transparent 70%);filter:blur(0.6px);opacity:0.0}
+
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="spot"></div>
+    <h1 class="headline">Chúc mừng sinh nhật<br><span style="font-size:0.85em;">BROOOOO</span> 🎉</h1>
+    <p class="subline">Chúc bạn một tuổi mới toàn chuyện vui, sức khỏe & thành công!</p>
+
+    <div class="balloons" id="balloons"></div>
+    <canvas id="confetti" class="confetti"></canvas>
+
+    <div class="controls">
+      <button id="btnConfetti" class="btn">Play Confetti</button>
+      <button id="btnBalloons" class="btn">Balloons</button>
+      <button id="btnToggleMusic" class="btn">Play Music</button>
+    </div>
+
+    <div class="footer">Made with ❤️ — Press buttons or click anywhere</div>
+  </div>
+
+  <audio id="bgMusic" loop src="https://cdn.pixabay.com/download/audio/2022/08/23/audio_2fb6b4b0f5.mp3?filename=upbeat-party-114173.mp3"></audio>
+
+  <script>
+    // ===== confetti canvas =====
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    function resize(){canvas.width = innerWidth; canvas.height = innerHeight}
+    addEventListener('resize', resize); resize();
+
+    // Confetti particles
+    const colors = ['#ff5c5c','#ffd166','#6bf178','#6bd4ff','#9b7bff','#ff7bd6'];
+    let confetti = [];
+    function spawnConfetti(amount=120, xRange=false){
+      for(let i=0;i<amount;i++){
+        confetti.push({
+          x: xRange ? (Math.random()*canvas.width) : (canvas.width/2 + (Math.random()-0.5)*200),
+          y: -20 - Math.random()*200,
+          vx: (Math.random()-0.5)*2,
+          vy: 2 + Math.random()*4,
+          size: 6 + Math.random()*10,
+          rot: Math.random()*360,
+          vrot: (Math.random()-0.5)*10,
+          color: colors[Math.floor(Math.random()*colors.length)],
+          tilt: Math.random()*0.6
+        })
+      }
+    }
+
+    function updateConfetti(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      for(let i=confetti.length-1;i>=0;i--){
+        const p = confetti[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.03; p.rot += p.vrot;
+        // draw rectangle rotated
+        ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180);
+        ctx.fillStyle = p.color; ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size*p.tilt);
+        ctx.restore();
+        if(p.y > canvas.height + 100){ confetti.splice(i,1); }
+      }
+      requestAnimationFrame(updateConfetti);
+    }
+    updateConfetti();
+
+    // ===== balloons =====
+    const balloonsEl = document.getElementById('balloons');
+    function makeBalloon(cx){
+      const el = document.createElement('div'); el.className='balloon';
+      const w = 56 + Math.floor(Math.random()*40);
+      el.style.width = w+'px'; el.style.height = Math.floor(w*1.25)+'px';
+      el.style.left = (Math.random()*100)+'%';
+      const cols = ['#ff6b6b','#ffd166','#6bf178','#6bd4ff','#9b7bff','#ff7bd6'];
+      el.style.background = cols[Math.floor(Math.random()*cols.length)];
+      el.style.boxShadow = 'inset -6px -10px 20px rgba(0,0,0,0.18)';
+      el.style.animation = `rise ${8 + Math.random()*6}s linear forwards`;
+      el.style.opacity = 0.95;
+      // add string
+      const s = document.createElement('div'); s.className='string'; el.appendChild(s);
+      balloonsEl.appendChild(el);
+      // remove after animation
+      setTimeout(()=>el.remove(), (8 + Math.random()*6)*1000);
+    }
+    const style = document.createElement('style'); style.innerHTML = `@keyframes rise{0%{transform:translateY(0) scale(0.9);opacity:0}50%{opacity:1}100%{transform:translateY(-140vh) scale(1);opacity:1}}`; document.head.appendChild(style);
+
+    // ===== interactions =====
+    document.getElementById('btnConfetti').addEventListener('click', ()=>{ spawnConfetti(200,true) });
+    document.getElementById('btnBalloons').addEventListener('click', ()=>{ for(let i=0;i<12;i++){ setTimeout(makeBalloon, i*120); } });
+    const music = document.getElementById('bgMusic');
+    document.getElementById('btnToggleMusic').addEventListener('click', ()=>{
+      if(music.paused){ music.play(); document.getElementById('btnToggleMusic').innerText='Stop Music' }
+      else { music.pause(); document.getElementById('btnToggleMusic').innerText='Play Music' }
+    });
+
+    // click anywhere to trigger simple burst
+    document.body.addEventListener('click', (e)=>{ spawnConfetti(80,true); for(let i=0;i<6;i++){ setTimeout(makeBalloon, i*100); } });
+
+    // autoplay small ongoing confetti and occasional balloons
+    setInterval(()=>spawnConfetti(12,true), 900);
+    setInterval(()=>{ for(let i=0;i<3;i++){ setTimeout(makeBalloon, i*200); } }, 7000 + Math.random()*8000);
+
+    // Accessibility: keyboard trigger
+    addEventListener('keydown', (e)=>{ if(e.key==='b'){ spawnConfetti(220,true); for(let i=0;i<24;i++){ setTimeout(makeBalloon, i*80); } } });
+
+  </script>
+</body>
+</html>
